@@ -1,26 +1,595 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ───────── Design tokens: the world is a vertical slice of terrain ───────── */
+@theme {
+  --font-display: var(--font-pixel), ui-monospace, monospace;
+  --font-sans: var(--font-body), system-ui, sans-serif;
+
+  --color-sky-top: #3f86df;
+  --color-sky: #8fd0f7;
+  --color-grass: #5fa83a;
+  --color-grass-dark: #3d7a22;
+  --color-dirt: #6e4527;
+  --color-dirt-dark: #4a2e19;
+  --color-stone: #5e5e63;
+  --color-stone-dark: #3e3e44;
+  --color-deep: #24242c;
+  --color-cave: #111116;
+  --color-lava: #ff6a12;
+  --color-gold: #f6cf3f;
+  --color-diamond: #5ee8e0;
+  --color-emerald: #3ddc6f;
+  --color-amethyst: #b07cf0;
+  --color-redstone: #ff4a3d;
+  --color-panel: #c6c6c6;
+  --color-panel-hi: #ffffff;
+  --color-panel-lo: #555555;
+  --color-ink: #2d2d2d;
+
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+
+  --animate-lava: lava-flow 6s linear infinite;
+  --animate-glint: glint 3.2s linear infinite;
+  --animate-bob: bob 3s ease-in-out infinite;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@keyframes lava-flow {
+  to { background-position: 64px 128px, 0 0; }
+}
+@keyframes glint {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes spin-y {
+  to { transform: rotateX(-24deg) rotateY(360deg); }
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+@keyframes splash {
+  from { transform: rotate(-16deg) scale(0.94); }
+  to { transform: rotate(-16deg) scale(1.06); }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes slot-in {
+  from { transform: translateY(6px) scale(0.9); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes toast-in {
+  from { transform: translateX(110%); }
+  to { transform: translateX(0); }
+}
+
+/* ───────── Base ───────── */
+html {
+  scroll-behavior: auto;
+  background: var(--color-cave);
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  background: var(--color-cave);
+  color: #f4f4f4;
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+::selection {
+  background: var(--color-gold);
+  color: #1a1a1a;
+}
+:focus-visible {
+  outline: 3px solid var(--color-gold);
+  outline-offset: 3px;
+}
+img.pixel,
+.pixel {
+  image-rendering: pixelated;
+}
+
+/* Headings use the pixel face with the classic hard drop shadow */
+.pixel-shadow {
+  text-shadow: 0.08em 0.08em 0 rgb(0 0 0 / 0.55);
+}
+.pixel-shadow-lg {
+  text-shadow: 0.06em 0.06em 0 #1c1c1c, 0.12em 0.12em 0 rgb(0 0 0 / 0.35);
+}
+
+.lava-flow {
+  background-image: url(/textures/lava.png), linear-gradient(#ff7a1a, #ff4a0a);
+  background-size: 64px 64px, auto;
+  image-rendering: pixelated;
+  animation: var(--animate-lava);
+}
+
+/* ───────── Inventory panel (light GUI) ───────── */
+.mc-panel {
+  background: var(--color-panel);
+  color: var(--color-ink);
+  box-shadow:
+    inset 4px 4px 0 var(--color-panel-hi),
+    inset -4px -4px 0 var(--color-panel-lo),
+    0 0 0 3px #000;
+  clip-path: polygon(0 6px, 6px 6px, 6px 0, calc(100% - 6px) 0, calc(100% - 6px) 6px, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 6px calc(100% - 6px), 0 calc(100% - 6px));
+  padding: 3px;
+}
+.mc-panel-inner {
+  padding: 1.25rem;
+}
+
+/* dark tooltip-style panel (like an item tooltip) */
+.mc-tip {
+  background: rgb(16 4 28 / 0.94);
+  box-shadow:
+    inset 0 0 0 2px #2a0f5c,
+    inset 0 0 0 4px rgb(80 0 255 / 0.25),
+    0 0 0 2px rgb(16 4 28 / 0.94);
+}
+
+/* inventory slot */
+.mc-slot {
+  background: #8b8b8b;
+  box-shadow: inset 3px 3px 0 #373737, inset -3px -3px 0 #ffffff;
+}
+
+/* ───────── Stone button ───────── */
+.mc-btn {
+  --btn-face: url(/textures/stone.png);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.7rem 1.4rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: #fff;
+  text-shadow: 2px 2px 0 #3a3a3a;
+  background-image: linear-gradient(rgb(255 255 255 / 0.05), rgb(0 0 0 / 0.15)), var(--btn-face);
+  background-size: auto, 48px 48px;
+  image-rendering: pixelated;
+  border: 3px solid #000;
+  box-shadow: inset 3px 3px 0 rgb(255 255 255 / 0.35), inset -3px -4px 0 rgb(0 0 0 / 0.45);
+  transition: transform 0.08s steps(2), filter 0.12s;
+  cursor: pointer;
+  user-select: none;
+}
+.mc-btn:hover {
+  filter: brightness(1.15);
+  outline: 3px solid #fff;
+  outline-offset: -6px;
+  color: #ffffa0;
+}
+.mc-btn:active {
+  transform: translateY(2px);
+  box-shadow: inset 3px 4px 0 rgb(0 0 0 / 0.45), inset -3px -3px 0 rgb(255 255 255 / 0.2);
+}
+.mc-btn-grass {
+  --btn-face: url(/textures/grass_top.png);
+}
+.mc-btn-gold {
+  --btn-face: url(/textures/gold_ore.png);
+}
+
+/* enchantment shimmer used on legendary items & publications */
+.glint {
+  position: relative;
+  isolation: isolate;
+}
+.glint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgb(190 120 255 / 0.35) 45%, rgb(255 255 255 / 0.25) 50%, rgb(190 120 255 / 0.35) 55%, transparent 70%);
+  background-size: 250% 100%;
+  mix-blend-mode: screen;
+  animation: var(--animate-glint);
+}
+
+/* ───────── CSS voxel cube ───────── */
+.cube-scene {
+  perspective: 600px;
+}
+.cube {
+  --s: 72px;
+  position: relative;
+  width: var(--s);
+  height: var(--s);
+  transform-style: preserve-3d;
+  transform: rotateX(-24deg) rotateY(-38deg);
+  transition: transform 0.7s var(--ease-pop);
+}
+.cube > i {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  image-rendering: pixelated;
+  backface-visibility: hidden;
+}
+.cube > .f { transform: translateZ(calc(var(--s) / 2)); }
+.cube > .b { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+.cube > .r { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); filter: brightness(0.72); }
+.cube > .l { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); filter: brightness(0.72); }
+.cube > .t { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); filter: brightness(1.1); }
+.cube > .d { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); filter: brightness(0.5); }
+.cube-spin {
+  animation: spin-y 9s linear infinite;
+}
+
+/* ───────── rooms: calm ground, the colour lives in the light ───────── */
+.room {
+  --room: 19 20 24;
+  background-color: rgb(var(--room));
+  background-image: linear-gradient(rgb(var(--room) / 0.95), rgb(var(--room) / 0.97)), var(--wall);
+  background-size: auto, 96px 96px;
+  image-rendering: pixelated;
+  border-top: 1px solid rgb(255 255 255 / 0.05);
+}
+.room-dirt { --room: 24 18 14; --wall: url(/textures/dirt.png); }
+.room-stone { --room: 20 21 24; --wall: url(/textures/stone.png); }
+.room-deep { --room: 17 18 24; --wall: url(/textures/deepslate.png); }
+.room-cave { --room: 14 13 20; --wall: url(/textures/deepslate.png); }
+.room-obsidian { --room: 18 14 24; --wall: url(/textures/obsidian.png); }
+.room-bedrock { --room: 14 14 16; --wall: url(/textures/bedrock.png); }
+.room-glow {
+  background:
+    radial-gradient(ellipse 55% 42% at 16% 10%, rgb(255 190 100 / 0.15), transparent 70%),
+    radial-gradient(ellipse 45% 38% at 88% 75%, rgb(255 70 50 / 0.06), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.9s ease-out 0.35s;
+}
+.room[data-lit="true"] .room-glow { opacity: 1; }
+/* the section’s own block is its lamp */
+.room-lamp {
+  filter: grayscale(0.8) brightness(0.5);
+  transition: filter 0.4s steps(3) 0s;
+}
+.room-lamp[data-on="true"] {
+  filter: drop-shadow(0 0 12px rgb(255 190 100 / 0.55));
+  transition-delay: 0.4s;
+}
+
+/* ───────── redstone parts ───────── */
+.lever { cursor: pointer; }
+.lever-handle { transform: rotate(-38deg); transition: transform 0.18s steps(3); }
+.lever-handle[data-on="true"] { transform: rotate(38deg); }
+.lever:hover svg { filter: brightness(1.15); }
+.redstone-wire {
+  background: #3a0f0b;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5);
+}
+.redstone-signal {
+  background: #ff3b2f;
+  box-shadow: 0 0 8px 1px rgb(255 59 47 / 0.6);
+  transform: scaleX(0);
+  transition: transform 0.4s steps(6);
+}
+.redstone-signal[style*="scaleY"] { transform: scaleY(0); }
+.redstone-signal[data-on="true"] { transform: none; }
+
+/* stepped strata edge between layers */
+.strata-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 32px;
+  image-rendering: pixelated;
+  background-size: 32px 32px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* hide scrollbars on the hotbar strip */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.caret::after {
+  content: "_";
+  animation: blink 1s steps(1) infinite;
+}
+
+/* big screens: scale the reading content up so it doesn’t float in a sea of space */
+@media (min-width: 1920px) {
+  .content-scale, .hero-scale, .hud-scale { zoom: 1.14; }
+}
+@media (min-width: 2400px) {
+  .content-scale, .hero-scale, .hud-scale { zoom: 1.32; }
+}
+@media (min-width: 3200px) {
+  .content-scale, .hero-scale, .hud-scale { zoom: 1.7; }
+}
+
+/* no visible scrollbars anywhere: the page, panels and dialogs still scroll by wheel, touch and keys */
+html, * { scrollbar-width: none; }
+html::-webkit-scrollbar, *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* pixel range slider */
+.mc-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 12px;
+  background: #1d1d1d;
+  box-shadow: inset 0 0 0 2px #000;
+  cursor: pointer;
+}
+.mc-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 26px;
+  background: #c6c6c6;
+  box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #555, 0 0 0 2px #000;
+}
+.mc-range::-moz-range-thumb {
+  width: 14px;
+  height: 26px;
+  border: 0;
+  border-radius: 0;
+  background: #c6c6c6;
+  box-shadow: inset 2px 2px 0 #fff, inset -2px -2px 0 #555, 0 0 0 2px #000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ───────── the 3D chest (Achievements) ───────── */
+.chest-stage {
+  --u: 10px;
+  position: relative;
+  width: calc(var(--u) * 22);
+  height: calc(var(--u) * 21);
+  perspective: 1000px;
+  perspective-origin: 50% 30%;
+}
+@media (min-width: 640px) { .chest-stage { --u: 12px; } }
+.chest-rig {
+  --tilt: 0;
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  transform-style: preserve-3d;
+  transform: rotateX(-24deg) rotateY(calc(-34deg + var(--tilt) * 1deg));
+}
+.chest-box {
+  position: absolute;
+  transform-style: preserve-3d;
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+  left: calc(var(--u) * var(--w) / -2);
+}
+.chest-body { top: calc(var(--u) * -5); }
+.chest-face {
+  position: absolute;
+  background: #9a6632 url(/textures/chest_wood.png) 0 0 / calc(var(--u) * 16) calc(var(--u) * 16);
+  image-rendering: pixelated;
+  box-shadow: inset 0 0 0 var(--u) #2a180a;
+  backface-visibility: hidden;
+}
+.face-front, .face-back { width: 100%; height: 100%; }
+.face-front { transform: translateZ(calc(var(--u) * var(--d) / 2)); }
+.face-back { transform: rotateY(180deg) translateZ(calc(var(--u) * var(--d) / 2)); filter: brightness(0.6); }
+.face-right, .face-left {
+  width: calc(var(--u) * var(--d));
+  height: 100%;
+  left: calc(var(--u) * (var(--w) - var(--d)) / 2);
+}
+.face-right { transform: rotateY(90deg) translateZ(calc(var(--u) * var(--w) / 2)); filter: brightness(0.72); }
+.face-left { transform: rotateY(-90deg) translateZ(calc(var(--u) * var(--w) / 2)); filter: brightness(0.72); }
+.face-top, .face-bottom {
+  width: 100%;
+  height: calc(var(--u) * var(--d));
+  top: calc(var(--u) * (var(--h) - var(--d)) / 2);
+}
+.face-top { transform: rotateX(90deg) translateZ(calc(var(--u) * var(--h) / 2)); filter: brightness(1.12); }
+.face-bottom { transform: rotateX(-90deg) translateZ(calc(var(--u) * var(--h) / 2)); filter: brightness(0.5); }
+/* the inside of the box and the underside of the lid */
+.face-inside { background-image: url(/textures/chest_inside.png); box-shadow: inset 0 0 0 var(--u) #2a180a, inset 0 0 calc(var(--u) * 3) rgb(0 0 0 / 0.8); backface-visibility: visible; }
+.chest-body .face-inside { filter: none; }
+/* the lid hinges on its back edge: --open 0 shut, 1 swung back */
+.chest-lid3d {
+  --open: 0;
+  position: absolute;
+  transform-style: preserve-3d;
+  top: calc(var(--u) * -10);
+  left: 0;
+  transform-origin: 0 calc(var(--u) * 5) calc(var(--u) * -7);
+  transform: rotateX(calc(var(--open) * 100deg));
+}
+.chest-lid-box { top: 0; }
+.chest-latch {
+  position: absolute;
+  width: calc(var(--u) * 2);
+  height: calc(var(--u) * 4);
+  left: calc(var(--u) * -1);
+  top: calc(var(--u) * 3);
+  background: linear-gradient(#e2e2e2 0 25%, #a8a8a8 25% 75%, #7a7a7a 75%);
+  box-shadow: 0 0 0 2px #1a1a1a;
+  transform: translateZ(calc(var(--u) * 7 + 1px));
+}
+.chest-inner-glow {
+  position: absolute;
+  width: calc(var(--u) * 12);
+  height: calc(var(--u) * 12);
+  left: calc(var(--u) * -6);
+  top: calc(var(--u) * -11);
+  transform: rotateX(90deg) translateZ(calc(var(--u) * 0.5));
+  background: radial-gradient(closest-side, #fff2c2, #ffc86a 45%, rgb(255 160 60 / 0) 100%);
+  opacity: 0;
+  visibility: hidden;
+}
+.chest-beam {
+  left: 50%;
+  bottom: 40%;
+  width: 70%;
+  height: 120%;
+  translate: -50% 0;
+  transform-origin: bottom;
+  background:
+    radial-gradient(ellipse 50% 100% at 50% 100%, rgb(255 214 130 / 0.55), transparent 70%),
+    linear-gradient(to top, rgb(255 200 106 / 0.28), transparent 85%);
+  filter: blur(2px);
+}
+.chest-spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #ffe9a0;
+  box-shadow: 0 0 8px 2px rgb(255 200 106 / 0.8);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lever-handle, .redstone-signal, .room-glow, .room-lamp { transition: none !important; animation: none !important; }
+}
+
+/* ───────── bell: swings when a signal reaches it ───────── */
+.bell-ring { transform-origin: 50% 10%; animation: bell 0.6s steps(6) 0.45s 2; }
+@keyframes bell {
+  25% { transform: rotate(14deg); }
+  75% { transform: rotate(-14deg); }
+}
+@media (prefers-reduced-motion: reduce) { .bell-ring { animation: none; } }
+
+/* ───────── title screen ground (painted before hydration) ───────── */
+.title-ground {
+  background-color: #2b1a0e;
+  background-image: linear-gradient(rgb(20 10 4 / 0.58), rgb(20 10 4 / 0.58)), url(/textures/dirt.png);
+  background-size: auto, 48px 48px;
+  image-rendering: pixelated;
+}
+
+/* ───────── darkroom (Hobby) ───────── */
+.room-safelight .room-glow {
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 0%, rgb(255 46 30 / 0.16), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 10% 85%, rgb(255 46 30 / 0.07), transparent 70%);
+}
+.room-safelight .room-lamp[data-on="true"] { filter: drop-shadow(0 0 12px rgb(255 70 50 / 0.6)); }
+/* an undeveloped print: pale, flat and warm; it develops into full tone */
+.print-img {
+  filter: grayscale(1) sepia(0.35) contrast(0.3) brightness(1.55);
+  transition: filter 2.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.print-img[data-dev="true"] { filter: none; }
+@media (prefers-reduced-motion: reduce) { .print-img { transition: none; } }
+
+/* ───────── listening room (Videos) ───────── */
+.tv-play {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  background: #ff3b30;
+  box-shadow: 0 0 0 3px #000, inset -3px -3px 0 rgb(0 0 0 / 0.3), inset 3px 3px 0 rgb(255 255 255 / 0.3);
+  transition: transform 0.15s steps(2);
+}
+.tv-play:hover, .tv-play:focus-visible { transform: scale(1.1); }
+/* between channels: grain that jumps in steps, like an old set */
+.tv-static {
+  background-color: #2a2a2e;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: tv-static 0.5s steps(5) infinite;
+}
+@keyframes tv-static {
+  20% { background-position: -40px 30px; }
+  40% { background-position: 60px -20px; }
+  60% { background-position: -70px -50px; }
+  80% { background-position: 20px 70px; }
+}
+/* the record’s title cycles colour, the way a game shows the song now playing */
+.now-playing { animation: now-playing 3.2s steps(1) infinite; }
+@keyframes now-playing {
+  0% { color: #ff6a6a; } 16% { color: #ffb04a; } 33% { color: #ffe75a; }
+  50% { color: #6aff7a; } 66% { color: #5ee8e0; } 83% { color: #d6a6ff; }
+}
+.disc-spin { animation: disc-spin 1.6s steps(8) infinite; }
+@keyframes disc-spin { to { transform: rotate(360deg); } }
+.jukebox-note { opacity: 0; animation: jukebox-note 2.75s steps(10) infinite; }
+@keyframes jukebox-note {
+  0% { opacity: 0; transform: translateY(0); }
+  15% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-64px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv-static, .now-playing, .disc-spin { animation: none; }
+  .now-playing { color: #ffe75a; }
+  .jukebox-note { display: none; }
+}
+
+/* ───────── journey: a minecart line (Journey) ───────── */
+.journey-track {
+  /* oak ties every 16px under two iron rails */
+  background:
+    linear-gradient(90deg, transparent 5px, #8a8a92 5px 8px, transparent 8px 20px, #8a8a92 20px 23px, transparent 23px),
+    repeating-linear-gradient(180deg, #6a4a2a 0 6px, transparent 6px 16px);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25);
+}
+/* powered rails: gold with a redstone core, from the top of the line down to the cart */
+.journey-powered {
+  height: calc(var(--p) * 100%);
+  background:
+    linear-gradient(90deg, transparent 5px, #e8c050 5px 8px, transparent 8px 20px, #e8c050 20px 23px, transparent 23px),
+    linear-gradient(90deg, transparent 12px, #ff3b2f 12px 16px, transparent 16px),
+    repeating-linear-gradient(180deg, #6a4a2a 0 6px, transparent 6px 16px);
+  filter: drop-shadow(0 0 4px rgb(255 59 47 / 0.55));
+}
+.journey-cart { top: calc(var(--p) * 100%); filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.6)); }
+
+/* ───────── title screen: the loading-world chunk map ───────── */
+/* the map takes whatever height is left once the logo, text and buttons fit (about 520px of them),
+   so the whole screen is always visible without scrolling */
+.chunk-map { --cs: clamp(5px, (100vw - 48px) / 31, 8px); }
+/* short screens give the room of the tip line to everything else */
+@media (max-height: 640px) { .ta-tip { display: none; } }
+/* short screens (a phone on its side): two columns, so the map and the buttons both fit */
+@media (max-height: 520px) {
+  .chunk-map { --cs: 4px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .title-fit {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-areas: "logo block" "sub block" "status block";
+    column-gap: clamp(20px, 5vw, 48px);
+    row-gap: 8px;
+    text-align: left;
+    justify-items: start;
+    align-items: center;
+  }
+  .ta-tip { display: none; }
+  .ta-logo { grid-area: logo; }
+  .ta-sub { grid-area: sub; margin-top: 18px; }
+  .ta-block { grid-area: block; margin-top: 0; }
+  .ta-status { grid-area: status; margin-top: 6px; width: min(320px, 42vw); }
+}
+
+/* ───────── phones on their side (short screens) ───────── */
+@media (max-height: 520px) and (orientation: landscape) {
+  /* a slimmer hotbar: no name label above it, smaller slots */
+  nav[aria-label="Sections"] .hud-scale > p:first-child { display: none; }
+  nav[aria-label="Sections"] ol a { width: 36px; height: 36px; }
+  nav[aria-label="Sections"] [title="Scroll progress"] { width: calc(10 * 36px + 12px); }
+  /* the chest and the darkroom prints fit between the top bar and the hotbar */
+  .chest-stage { --u: 7px; }
+  #hobby [class*="print-h"] { --print-h: 150px; }
+}
+
+/* book & quill fields: browser autofill keeps the ink and the parchment instead of painting the field blue */
+.quill:-webkit-autofill,
+.quill:-webkit-autofill:hover,
+.quill:-webkit-autofill:focus {
+  -webkit-text-fill-color: #2d241a;
+  caret-color: #2d241a;
+  transition: background-color 99999s ease-out 0s;
 }

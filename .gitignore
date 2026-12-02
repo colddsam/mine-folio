@@ -39,3 +39,18 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# logs
+*.log
+
+# OS and editor files
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# local tool state (machine-specific paths and caches; never committed)
+.impeccable/*.local.json
+.impeccable/hook.cache.json
+.claude/settings.local.json
