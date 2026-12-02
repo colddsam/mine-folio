@@ -1,83 +1,99 @@
-# Dig Down: a voxel portfolio
+# MineFolio — A 3D Voxel Portfolio
 
-A 3D, Minecraft-inspired portfolio built with Next.js 16, Tailwind CSS 4, React Three Fiber, GSAP and Lenis.
-Scrolling is digging: the page runs from the sky (hero) through grass, dirt, stone, deepslate and caves down to bedrock and lava (footer). A depth meter counts Y from 64 down to −64.
+An interactive, Minecraft-inspired 3D portfolio for **Samrat Kumar Das** ([colddsam](https://github.com/colddsam)), built with **Next.js 16**, **React 19**, **Tailwind CSS 4**, **React Three Fiber**, **GSAP**, and **Lenis**.
 
-## Run it
+Scrolling is digging: the page descends from the sky (`Y = 64`) through grass, dirt, stone, deepslate, and underground caves down to bedrock and lava (`Y = -64`). Every section is an interactive game mechanic rather than a static card grid, while keeping all content readable and accessible without playing.
+
+---
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router, Turbopack, React Compiler), React 19, TypeScript 5
+- **Styling:** Tailwind CSS 4, Pixelify Sans & Onest fonts
+- **3D & Motion:** Three.js, React Three Fiber, `@react-three/drei`, GSAP, Lenis smooth scroll
+- **Audio & Textures:** 100% procedural WebAudio synthesizer (zero audio files) and procedural pixel-art textures (`scripts/gen-textures.mjs`)
+
+---
+
+## Getting Started
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000
-npm run build && npm start
+npm run dev      # Starts dev server at http://localhost:3000
 ```
 
-## Make it yours
+Other useful scripts:
 
-All content lives in **`src/data/portfolio.ts`**: name, bio, skills, projects, writing, awards, designs, photos, journey and contact links. It is real content, gathered from the résumé, LinkedIn, GitHub, Medium, Instagram and the design and certificate folders (December 2026).
+```bash
+npm run build    # Production build
+npm start        # Start production server
+npm run lint     # Run ESLint
+node scripts/gen-textures.mjs  # Regenerate procedural block & skin textures
+```
 
-- **Project previews:** `preview` on a project is a screenshot of its live site in `public/previews/` (1280 × 800, cropped to 16:10). It shows in a small browser frame beside the project and opens the site, or the code when there is no live site.
-- **Designs:** images in `public/designs/`, listed in `designs` with a title, context, year and their width and height.
-- **Contact form:** opens the visitor's email app with the message filled in (`mailto:`), so it needs no backend. Set `profile.email`.
-- **Textures:** every block texture and the character skin are original pixel art produced by `node scripts/gen-textures.mjs` and written to `public/textures/`. Edit the palettes in that script and run it again to restyle the world.
+---
 
-## What's in it
+## Sections & Interactions
 
-| Section | Interaction |
-| --- | --- |
-| Hero ("Spawn") | A floating island that generates block by block. Drag to look around, click blocks to mine them (what you dig stays dug for the rest of your visit), poke the character to make it jump and wave. |
-| About | Rotatable 3D character preview, stats shown as item stacks |
-| Skills | A redstone logic board: three levers feed AND and XOR gates that light three lamps. Each lit lamp powers one skill group, whose ores drop in and can be mined for XP. "Solve it for me" lights them all. |
-| Projects | A crafting table. Pick a project from the recipe book; its tech stack drops into the 3×3 grid as ingredients, the arrow fills, and the project lands in the output slot with its details and links. |
-| Writing | A library bookshelf. The bound spines are real publications; pull one off the shelf and it opens on the desk as a two-page book with a Read link. |
-| Achievements | A 3D chest built from CSS faces. Hover and the lid lifts a crack; open it and it rattles, the lid swings back on its hinge, light and sparkles rise, and the achievements arc out into the chest's 27-slot inventory. Pick one up to read about it. |
-| Design | A gallery wall in the cave. Each design hangs in an oak item frame on a nail and swings when you hover it; very tall pieces show their top on the wall. Click one for a closer look, with previous and next (arrow keys or swipe). Looking at every piece unlocks "Art critic". |
-| Videos | A listening room for youtube.com/@colddsamdev. Each video is a music disc; click a disc or drag it onto the jukebox. It spins, notes rise, and the screen tunes in through static to that video, with "Now playing" cycling colour. Press play to watch inline. |
-| Hobby | A darkroom under a red safelight. Photos hang as prints on sagging drying lines. Hover one (or tap it on a phone) to develop it from pale to full tone; open it in a viewfinder with a shutter and an autofocus pull. Arrow keys or swipe move between photos. |
-| Journey | A minecart line. Scrolling drives the cart (with me in it) down the rails; the rails behind it become powered and each milestone station lights its lamp as the cart arrives. Tap a year to ride straight there. Milestones live in `journey` in `src/data/portfolio.ts` (real milestones, 2021 to 2026). |
-| Contact | A book & quill. Write on its two pages, then sign it: a redstone signal runs to a bell, the bell rings, and your email app opens with the message filled in. |
+Sections are ordered from surface to bedrock and mapped to the bottom **hotbar** (keys `1`–`9`, `0`, `-`):
 
-### The living world
+| Hotbar | Section | Depth / Mechanic |
+| --- | --- | --- |
+| `1` | **Spawn (Hero)** | A floating 3D island generated block by block. Drag to orbit, click blocks to mine them (dug blocks stay dug for your visit), and poke the character to make it jump and wave. |
+| `2` | **About** | Rotatable 3D character preview with bio, status-effect traits, and stats displayed as item stacks. |
+| — | **Strata** | A diggable rock layer between About and Skills. Hold a block to mine it; unsupported gravel and sand fall; ores drop coal, copper, iron, and occasional diamonds collected by your cursor. |
+| `3` | **Skills** | A redstone logic board where three levers feed `AND` and `XOR` gates to light three lamps. Each lit lamp powers a skill group (`AI and ML`, `Web`, `Ship and design`) whose ores drop in and can be mined for XP. Includes a **"Solve it for me"** toggle. |
+| `4` | **Projects** | A crafting table. Pick a project from the recipe book; its tech stack drops into the 3×3 grid as ingredients, the progress arrow fills, and the project lands in the output slot with details, live preview, and repo links. |
+| `5` | **Writing** | A library bookshelf of real IEEE papers and Medium articles. Pull a bound spine off the shelf to open it on the desk as a two-page book with a read link. |
+| `6` | **Achievements** | A 3D CSS-face chest. Hover to crack the lid; open it to rattle, swing the lid on its hinge, emit sparkles, and arc achievements into a 27-slot inventory. |
+| `7` | **Design** | A cave gallery wall of typographic posters and lettering in oak item frames that swing on hover. Click to inspect with keyboard/swipe navigation (viewing all unlocks *"Art critic"*). |
+| `8` | **Videos** | A jukebox listening room for `youtube.com/@colddsamdev`. Click or drag a music disc onto the jukebox to spin it, emit notes, and tune the screen through static to play inline. |
+| `9` | **Hobby** | A red-safelight darkroom with photography prints hanging on sagging drying lines. Hover or tap to develop prints from pale to full tone, and open them in a viewfinder with shutter & autofocus pull. |
+| `0` | **Journey** | A minecart rail line from 2021 to 2026. Scrolling drives the cart down the rails, powering tracks behind it and lighting milestone station lamps. Tap any year to ride straight there. |
+| `-` | **Contact** | A book & quill in the deep dark. Write on its two pages and sign it: a redstone signal runs to a bell, rings it, and opens your email client pre-filled (`mailto:`). |
+| — | **Bedrock (Footer)** | Lava level at `Y = -64` featuring a soul sand altar and the **Wither** boss fight. |
 
-- **Title screen (MineFolio).** A loading-world screen: "Loading world", what it is doing (preparing the spawn area, building terrain, growing trees, spawning mobs, lighting the sky) and a percentage, above a square of chunks around the spawn point. Everything starts black; each generation stage then spreads out from the centre as its own square (the first, grey, races ahead), so the map becomes a set of growing coloured squares with the finished white area growing last, ending as a white square framed by coloured rings. It always takes about four seconds so the world visibly loads. When it is done, "Enter with sound" and "Enter muted" appear; entering dissolves the dirt from the centre out.
-- **Biomes:** Plains, Desert, Snowy taiga and Cherry grove. Each biome rebuilds the island with its own soil, trees (oak, cactus, spruce, cherry), pond (water or ice) and animals. The surface strip and its animals follow the biome too. Change biomes with the hero button, the Options menu, the **B** key, or by mining: every 15 blocks mined reshapes the island.
-- **Weather:** rain, thunderstorm, snow, blizzard, sandstorm and petal breeze, limited to what suits the biome. It changes on its own every minute or so, every 8 blocks mined, or with **W**. Weather is drawn over the page and fades out as you dig underground. Lightning is a single soft flash, within WCAG's three-flashes rule.
-- **Time of day** starts from the visitor's local clock (day, sunset or night) and changes with the sun/moon button or **T**. It affects the sky, the 3D lighting, the lamp glow, fireflies and the music scale.
-- **Animals everywhere.** One shared WebGL canvas (`SceneLayer`) draws a 3D "habitat" strip into every section:
-  - farm animals on the surface;
-  - the builder mining ores with a pet wolf (Skills);
-  - cats and a chicken in the workshop (Projects);
-  - a librarian NPC (Writing);
-  - a fox, sheep and rabbit (Achievements);
-  - bats (Design and Videos);
-  - a wolf, rabbit and chicken at the end of the line (Journey);
-  - a parrot messenger (Contact);
-  - magma cubes by the lava (footer).
-  
-  Click or tap any animal: it jumps, hearts float up, it makes its own call, and you feel a haptic tick. Poke a sheep to dye its wool.
-- **Rooms** (`src/components/ui/Section.tsx`): each section below the hero is a room in an underground redstone base. The ground stays calm (a near-black slate with the layer's block texture at about 5%), so text always reads. A room sits dark until you arrive; then a signal runs down the wire from its lever, the section's block lights up as its lamp, the room warms with amber light, and its content is placed. Pull the lever to switch a room off and on. Content never waits on a puzzle: it is readable without playing.
-- **Textures** (`scripts/gen-textures.mjs`) are original. They're built the way block textures are: tileable cluster noise with speckles, Voronoi cobbles and pebbles, layered deepslate, ragged grass caps, ores with shaded clusters, grooved bark and boarded planks.
-- **Your photos:** drop image files into `public/photos/` and list them in `photos` in `src/data/portfolio.ts` with a title, place, year, an optional Instagram `post` link, optional camera `settings`, and their width and height (or just the ratio, like 3 and 2). The nine prints are from instagram.com/colddsam.
-- **The big four.**
-  - **Ender dragon:** circles the hero island's sky in front of the moon, passing behind the island and sweeping across; dragging the island to look around turns only the island, not the sky, wings beating (you can hear the beats when it passes close). Tap it: it roars, dives past and climbs back.
-  - **Charged creeper:** a creeper roams every island. Tap it and its fuse hisses as it swells and flashes, then it blows up the blocks around it and the island shakes. Craters stay for the rest of the visit, and animals walk down into them. If lightning strikes during a thunderstorm, it becomes charged, with a crackling blue aura and a bigger blast.
-  - **Warden:** the Contact room is the deep dark. Every click, tap and keystroke there is a vibration that lights the sculk sensors; make enough noise and the shrieker screams and the warden digs up right where the noise was. It is blind, so it walks toward each new vibration (tap on the left and it lumbers left; type in the form and it heads for the form), then stops and sniffs. Stay quiet for ten seconds and it sinks back down. Tap it for its sonic boom, a shock wave that rolls out along the ground.
-  - **Wither:** at bedrock, a soul sand altar with three skull spots. Fill them and the wither forms, charging blue, then breaks free and hunts your cursor (on a phone, the spot you tap): it closes in, holds its ground, swoops to your other side and fires wither skulls straight at you. Move to dodge them. Hit it three times and it drops a nether star.
-- **Mob physics:** gravity; automatic one-block step-ups onto blocks and ores; walls (trunks, water, two-block stacks, the island edge); soft collisions between animals and with the player; knockback when poked. Timelines use `performance.now()`, so pausing the hero canvas offscreen can't reset its animations.
-- **Sound.** Everything is synthesized with WebAudio (no audio files). Every sound was rendered offline and measured (K-weighted, its loudest 100 ms), then given a target level by role, so no sound is too loud or too quiet next to the others: interface sounds sit under world sounds, and the surroundings sit well under both. Sounds go through separate interface, world, ambience and music buses into a glue compressor and a limiter. They follow what happens on screen: panned to where you clicked; block breaks sound like their material (stone, soil, wood, leaves, glass); poked animals land with a thump scaled by fall speed and size; the minecart clacks over rail joints at your scroll speed; the chest, jukebox, crafting table and bell are timed to their animations. The surroundings follow where you are: birds by day and crickets at night on the surface, bees in the cherry grove, dripping water and a low hum in the caves, lava bubbling at bedrock, and thunder that comes later and softer the farther the strike. In development, `window.__sound.measure()` re-measures every sound after an edit.
-- **Haptics.** Short, distinct patterns from a light tick (rail joints) to a double pulse (something unlocked), with a short throttle so overlapping events never buzz continuously. Uses the Vibration API on Android and the switch-input trick on iOS 18+ (taps only). Toggle haptics in Options.
-- **Options** (Esc or the gear button): a pause screen with three tabs. Sound and feel: each setting is a lever on a redstone board with a lamp that lights when it is on, plus a notched volume slider and a test note. World: biome cards, the weather that biome allows, and time of day on a sun and moon arc. Controls: every keyboard shortcut as a keycap, plus touch tips. Settings and the chosen biome are remembered.
-- **Big screens.** Content, the HUD and the hero copy scale up at 1920, 2400 and 3200px.
+---
 
-The bottom **hotbar** is the navbar: click a slot or press **1–9**, **0** (the tenth slot) or **-** (the eleventh) to jump between sections. The XP bar above it shows scroll progress. **Advancement toasts** pop up for milestones (first block mined, lighting every lamp, opening the chest, crafting every project, reading every book, and so on). Sound effects are synthesized with WebAudio and stay off until the visitor turns them on.
+## The Living World
 
-Accessibility and performance: honors `prefers-reduced-motion` (no smooth scroll, intro or ambient motion); keyboard focus is visible; the 3D render loop pauses when the hero is offscreen; touch devices skip shadows and orbit dragging so page scrolling still works; blocks use instanced meshes.
+- **Title Screen (`MINEFOLIO`):** A ~4-second chunk-loading visualization around spawn (preparing spawn area, terrain, trees, mobs, sky lighting) with **"Enter with sound"** and **"Enter muted"** options that dissolve the dirt overlay from the center out.
+- **Biomes (`B`):** Plains, Desert, Snowy Taiga, and Cherry Grove. Switching biomes rebuilds the island soil, trees (oak, cactus, spruce, cherry), pond (water or ice), and surface mobs. Every 15 blocks mined also reshapes the island.
+- **Weather (`W`):** Rain, thunderstorm, snow, blizzard, sandstorm, and petal breeze (scoped to each biome), fading out as you dig underground. Cycles automatically, every 8 blocks mined, or via **W**. Lightning uses a single soft flash compliant with WCAG thresholds.
+- **Time of Day (`T`):** Initializes from the visitor's local clock (day, sunset, night) and toggles via the HUD or **T**, updating sky colors, 3D lighting, lamp glow, fireflies, and music scale.
+- **Animals & Habitats:** A shared WebGL canvas (`SceneLayer`) renders living 3D habitats across sections—farm animals on the surface, a pet wolf in Skills, cats and a chicken in Projects, a librarian NPC in Writing, a fox/sheep/rabbit in Achievements, bats in Design and Videos, a parrot messenger in Contact, and magma cubes by the lava. Click any animal to make it jump, emit hearts, play its call, and trigger a haptic tick (poke a sheep to dye its wool).
+- **The Big Four (Bosses & Hazards):**
+  - **Ender Dragon:** Circles the hero sky in front of the moon; tap it to make it roar and dive past.
+  - **Charged Creeper:** Roams the island; tap it to trigger its hiss and blast craters into the terrain (which persist for the visit). Lightning strikes during thunderstorms charge it with a blue aura and a larger blast.
+  - **Warden:** Lurks in the deep-dark Contact room. Clicks, taps, and keystrokes trigger sculk sensors; enough noise summons the Warden, which tracks vibrations and sinks back after 10 seconds of quiet. Tap it for a sonic boom.
+  - **Wither:** At bedrock, fill the three skull spots on the soul sand altar to summon the Wither. Dodge its wither skulls and hit it three times to drop a nether star.
+- **Mob Physics:** Gravity, automatic one-block step-ups, solid block/wall collisions, soft entity collisions, and knockback using `performance.now()` timelines so offscreen pausing never resets animations.
+- **Procedural WebAudio & Haptics:** All SFX and ambient soundscapes are synthesized in-browser, LUFS/K-weighted and balanced across separate interface, world, ambience, and music buses through a glue compressor and limiter, with spatial panning and material-matched block sounds. Haptics use the Vibration API on Android and switch-input taps on iOS 18+.
+- **HUD, Options (`Esc`) & Advancements:** Includes a scroll-linked XP bar, depth meter, hotbar navigation, advancement toasts for milestones, and a 3-tab Options menu (Sound & feel, World, Controls). Preferences are saved in `localStorage`.
 
-Not affiliated with Mojang or Microsoft. All art is original.
+---
 
-### Between About and Skills
+## Make It Yours
 
-A real layer of rock to dig through. Hold a block to mine it; gravel and sand fall when nothing holds them up; ores drop coal, copper, iron and the odd diamond, which your cursor picks up.
+All portfolio content lives in **[`src/data/portfolio.ts`](src/data/portfolio.ts)** — profile, bio, skills, projects, publications, achievements, designs, videos, photos, journey milestones, and contact details.
 
-## Security
+- **Project previews:** Drop 16:10 screenshots (`1280 × 800`) into `public/previews/` and reference them via `preview` on each project.
+- **Designs & Photos:** Add images to `public/designs/` and `public/photos/` and register them in `designs` and `photos` in `src/data/portfolio.ts` with dimensions or aspect ratios.
+- **Contact form:** Uses `mailto:` (no backend required). Update `profile.email` in `src/data/portfolio.ts`.
+- **Textures:** Original pixel-art block textures and character skins are generated by `scripts/gen-textures.mjs` into `public/textures/`. Edit the palettes there and re-run the script to restyle the world.
 
-Production responses carry a Content-Security-Policy (own files, YouTube thumbnails and the youtube-nocookie player only; no framing of this site), plus `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS. They are set in `next.config.ts` and skipped in development, where fast refresh needs eval. There is no backend, no API key and no stored visitor data: the contact form only opens the visitor's own email app, and the browser keeps just the world settings (biome, weather, sound) in `localStorage`.
+---
+
+## Accessibility, Performance & Security
+
+- **Accessibility:** Honors `prefers-reduced-motion` (disables smooth scroll, intro, and ambient motion), maintains visible keyboard focus, supports full keyboard and touch interaction, and scales cleanly up to `3200px` wide displays.
+- **Performance:** Uses instanced meshes for voxel blocks, pauses the 3D hero render loop when offscreen, and skips heavy shadows/orbit dragging on touch devices to keep scrolling smooth.
+- **Security:** Production responses set `Content-Security-Policy` (self-hosted assets, YouTube thumbnails, and `youtube-nocookie.com` embeds only), `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and `Strict-Transport-Security` in [`next.config.ts`](next.config.ts). There is no backend, no API keys, and no visitor tracking.
+
+---
+
+## License
+
+Licensed under the [MIT License](./LICENSE).
+
+> **Disclaimer:** Not affiliated with Mojang or Microsoft. All textures, 3D models, and synthesized audio are original works created for this project.
