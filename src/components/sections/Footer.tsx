@@ -4,6 +4,7 @@ import { fx } from "@/lib/feedback";
 import { profile, sections } from "@/data/portfolio";
 import { scrollToId } from "@/lib/scroll";
 import { Habitat } from "../three/Habitat";
+import { AltarRiddles } from "./AltarRiddles";
 
 export function Footer() {
   return (
@@ -23,9 +24,7 @@ export function Footer() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#ffe08a]/35 to-transparent mix-blend-screen" />
       </div>
       <div className="relative pt-6 pb-40 sm:pb-36">
-        <p className="content-scale relative z-[2] mx-auto mb-2 max-w-[1240px] px-5 text-[14px] text-[#b8b0c8] sm:px-8">
-          A soul sand altar with three empty skull spots. Fill them and see what wakes up.
-        </p>
+        <AltarRiddles />
         <Habitat
           mobs={["magma", "magma"]}
           ground={{ top: "bedrock", side: "bedrock" }}
@@ -36,7 +35,7 @@ export function Footer() {
           ]}
           wither
           headroom={1.6}
-          label="Magma cubes beside the lava at bedrock, and a soul sand altar waiting for three wither skulls"
+          label="Magma cubes beside the lava at bedrock, and a soul sand altar that fills with a wither skull for each right answer"
           className="relative z-[2] mb-10 h-52 sm:h-64"
         />
         <div className="content-scale relative z-[2] mx-auto grid max-w-[1240px] gap-10 px-5 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">

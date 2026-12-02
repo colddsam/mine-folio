@@ -9,6 +9,7 @@
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { pokeAltar, setAltarPhase, useAltar } from "@/lib/altar";
 import { unlock } from "@/lib/game";
 import { haptic } from "@/lib/haptics";
 import { panAt, play } from "@/lib/sound";
@@ -313,8 +314,11 @@ export function Warden({ tex, width, particles }: { tex: Tex; width: number; par
   // the room listens: clicks, taps and keys while the Contact section is on screen
   useEffect(() => {
     const vibrate = (e: Event) => {
-      const room = document.getElementById("contact")?.getBoundingClientRect();
-      if (!room || room.bottom < 0 || room.top > innerHeight) return;
+      // only noise made inside the room counts: a tap on the wither strip below (still on screen
+      // with the bottom of Contact on a phone) is not the warden's business
+      const room = document.getElementById("contact");
+      const source = e instanceof PointerEvent ? e.target : document.activeElement;
+      if (!room || !(source instanceof Node) || !room.contains(source)) return;
       // where the vibration came from: the pointer, or the field being typed in
       let cx = innerWidth / 2;
       if (e instanceof PointerEvent) cx = e.clientX;
@@ -516,7 +520,8 @@ export function Wither({ tex, width, particles }: { tex: Tex; width: number; par
   const half = Math.max(3, width / 2 - 1);
   const x0 = 0.5; // the altar stands in the middle, clear of the lava at both ends
   const [phase, setPhase] = useState<WitherPhase>("build");
-  const [skulls, setSkulls] = useState(0);
+  // skulls are earned by answering the altar's questions (the panel above the strip)
+  const { skulls } = useAltar();
   const st = useRef({
     at: 0,
     hits: 0,
@@ -588,12 +593,28 @@ export function Wither({ tex, width, particles }: { tex: Tex; width: number; par
   const go = (p: WitherPhase) => {
     st.current.at = performance.now() / 1000;
     setPhase(p);
+    setAltarPhase(p);
   };
+  // each right answer sets a skull on the altar (checked each frame below); the third wakes it
+  const seenSkulls = useRef(0);
 
   useFrame(({ camera }, dtRaw) => {
     const dt = Math.min(dtRaw, 0.05);
     const s = st.current;
     const now = performance.now() / 1000;
+    if (phase === "build" && skulls !== seenSkulls.current) {
+      if (skulls > seenSkulls.current) {
+        play("thud", { x: x0 / half, pitch: 0.8 });
+        haptic("tap");
+        particles.current?.burst(new THREE.Vector3(x0 + (skulls - 2), 2.4, 0.4), ["#2a1d14", "#4a3a2c"]);
+        if (skulls === 3) {
+          s.hits = 0;
+          play("emerge", { x: x0 / half, intensity: 0.7 });
+          go("charging");
+        }
+      }
+      seenSkulls.current = skulls;
+    }
     const since = now - s.at;
     if (ghost.current) ghost.current.opacity = 0.18 + Math.sin(now * 4) * 0.12;
     const b = boss.current;
@@ -818,24 +839,16 @@ export function Wither({ tex, width, particles }: { tex: Tex; width: number; par
       star.current.position.set(t.x, y, 0.3);
       star.current.rotation.y = now * 1.6;
     }
-    if (phase === "gone" && since > 4) {
-      setSkulls(0);
-      go("build");
-    }
+    if (phase === "gone" && since > 4) go("build");
   });
 
+  // tapping the altar itself doesn't place a skull: skulls are earned; it points at the question
   const place = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     if (phase !== "build") return;
-    const n = skulls + 1;
-    setSkulls(n);
-    play("thud", { x: x0 / half, pitch: 0.8 });
-    haptic("tap");
-    if (n === 3) {
-      st.current.hits = 0;
-      play("emerge", { x: x0 / half, intensity: 0.7 });
-      go("charging");
-    }
+    play("thud", { x: x0 / half, pitch: 0.55, intensity: 0.6 });
+    haptic("tick");
+    pokeAltar();
   };
   const hit = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();

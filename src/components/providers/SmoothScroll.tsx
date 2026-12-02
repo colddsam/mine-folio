@@ -4,7 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { useEffect } from "react";
-import { setLenis } from "@/lib/scroll";
+import { getLenis, setLenis } from "@/lib/scroll";
 import { restoreSoundPref } from "@/lib/sound";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -35,6 +35,28 @@ export function SmoothScroll() {
       gsap.ticker.remove(tick);
       lenis.destroy();
       setLenis(null);
+    };
+  }, []);
+  // Scroll-driven animations (the Journey minecart, the About counters) measure where they start
+  // and end once. Images, fonts and strips settle after that, which left the minecart running
+  // ahead of the page (finishing during Hobby on phones). Re-measure whenever the page height changes.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    let last = document.documentElement.scrollHeight;
+    const ro = new ResizeObserver(() => {
+      const h = document.documentElement.scrollHeight;
+      if (h === last) return;
+      last = h;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        getLenis()?.resize();
+        ScrollTrigger.refresh();
+      }, 200);
+    });
+    ro.observe(document.body);
+    return () => {
+      ro.disconnect();
+      clearTimeout(timer);
     };
   }, []);
   return null;
