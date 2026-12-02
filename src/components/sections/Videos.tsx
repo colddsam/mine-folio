@@ -332,6 +332,7 @@ function ListeningRoom() {
                     onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), insert(i, e.currentTarget.getBoundingClientRect()))}
                     aria-label={inside ? `${x.title} is in the jukebox` : `Put ${x.title} in the jukebox`}
                     aria-pressed={inside}
+                    data-lenis-prevent-touch
                     className={`relative size-12 shrink-0 cursor-grab touch-none active:cursor-grabbing ${inside ? "opacity-30" : ""}`}
                   >
                     <Disc color={SCENES[x.scene].label} className="size-full" />

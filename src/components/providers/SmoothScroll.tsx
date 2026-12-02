@@ -13,7 +13,19 @@ export function SmoothScroll() {
   useEffect(() => {
     restoreSoundPref();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 0.9, touchMultiplier: 1.2 });
+    // On touch screens Lenis drives the scroll too (syncTouch). Native touch scrolling runs on the
+    // compositor, a frame ahead of the shared 3D canvas, so the mob strips shook against the page;
+    // driving it from the same animation frame keeps the DOM and the 3D layer in step. Nested
+    // scrollers (the recipe book on phones, dialogs) keep scrolling natively.
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const lenis = new Lenis({
+      lerp: 0.11,
+      wheelMultiplier: 0.9,
+      syncTouch: touch,
+      syncTouchLerp: 0.09,
+      touchMultiplier: 1,
+      allowNestedScroll: true,
+    });
     setLenis(lenis);
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);

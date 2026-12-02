@@ -133,6 +133,13 @@ Rejected by the owner, do not reintroduce: the World Tree; backgrounds filled ed
 - The loading screen title (`TitleLogo`) is drawn once on a canvas in the style of a block-game title, with our own 7-row pixel capitals for MINEFOLIO. It has a cobblestone face (Voronoi stones with dark cracks), lighter toward the top, with a bright top bevel and darker bottom and right edges. A 9-pixel dark extrusion drops below the letters and leans toward the middle (perspective), and a 1-pixel black outline runs around everything. It is drawn at 4× and shown smaller, so it stays sharp. Its width is `min(clamp(17rem, 62vw, 36rem), 70svh)`, and the real word stays in the `h1` for screen readers.
 - The splash is centred near the right end of the letter faces, low down (86% across, 70% down the drawing, since the extrusion fills the bottom third), as in the game. It overlaps only the bottom of the last letters and runs a little past the word.
 
+## Scroll performance rules
+
+- Never write CSS variables, classes or styles to `<html>` or `<body>` on scroll or per frame: every element inherits from the root, so each write restyles the whole page (the weather fade did this and dropped About to 16 fps). Set the value on the few elements that use it, and skip writes when the value hasn't changed.
+- Phones: Lenis drives touch scrolling too (`syncTouch`), so the page and the shared 3D canvas (all mob strips, the About character) move in the same animation frame; native touch scrolling ran a frame ahead and made the strips shake. The shared canvas is `100lvh` tall so the address bar never resizes it. Nested scrollers (the recipe book on phones, dialogs) scroll natively (`allowNestedScroll`). Anything dragged by touch must opt out: the jukebox discs carry `data-lenis-prevent-touch`; the hero island and the About character carry `data-lenis-prevent-horizontal`, so a sideways swipe turns them and an up-down swipe scrolls the page.
+- The hero island rotates by touch as well as by mouse. On touch screens the tilt range is narrow, and `.hero-canvas canvas` keeps `touch-action: pan-y` (three's OrbitControls would otherwise set `none` and trap the page).
+- The hero's island canvas pauses once less than 40% of the hero is on screen (it keeps showing its last frame), so it never renders at the same time as the page's shared 3D layer for long.
+
 ## Room seams: the floor meets the next room
 
 A room with a mob strip has no bottom padding: its ground sits directly on the next room's top edge. The ground is two blocks deep (dirt under grass and snow, the same block otherwise), because the strip's tilted camera sees below the first layer. The room's depth readout ("Y -32") sits at its top-left in those rooms, and at the bottom-left in rooms without a strip.

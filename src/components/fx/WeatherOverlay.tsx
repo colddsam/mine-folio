@@ -21,6 +21,7 @@ const CONF: Record<Exclude<Weather, "clear">, { density: number; colors: string[
 export function WeatherOverlay() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const flash = useRef<HTMLDivElement>(null);
+  const gloomEl = useRef<HTMLDivElement>(null);
   const { weather, settings, lightning } = useWorld();
   const active = settings.weatherFx && weather !== "clear";
 
@@ -160,13 +161,19 @@ export function WeatherOverlay() {
     };
   }, [active]);
 
-  // weather is a surface thing: full strength in the sky, a faint echo underground
+  // weather is a surface thing: full strength in the sky, a faint echo underground.
+  // The fade is set on the two overlay layers only: a variable on <html> would make the browser
+  // restyle the whole page on every scroll frame (that made the About section stutter).
   useEffect(() => {
     let raf = 0;
+    let prev = "";
     const update = () => {
       raf = 0;
-      const k = Math.min(1, Math.max(0.12, 1 - (scrollY - innerHeight * 1.1) / (innerHeight * 1.4)));
-      document.documentElement.style.setProperty("--wx", k.toFixed(3));
+      const k = Math.min(1, Math.max(0.12, 1 - (scrollY - innerHeight * 1.1) / (innerHeight * 1.4))).toFixed(2);
+      if (k === prev) return;
+      prev = k;
+      gloomEl.current?.style.setProperty("--wx", k);
+      canvas.current?.style.setProperty("--wx", k);
     };
     const on = () => {
       if (!raf) raf = requestAnimationFrame(update);
@@ -185,6 +192,7 @@ export function WeatherOverlay() {
   return (
     <>
       <div
+        ref={gloomEl}
         aria-hidden
         className="pointer-events-none fixed inset-0 z-[44] transition-opacity duration-[1500ms]"
         style={{ background: "linear-gradient(180deg, rgb(10 16 32), rgb(10 16 32 / 0.4))", opacity: settings.weatherFx ? `calc(${gloom} * var(--wx, 1))` : 0 }}

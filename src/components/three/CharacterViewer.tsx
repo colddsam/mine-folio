@@ -55,6 +55,7 @@ export default function CharacterViewer() {
 
   return (
     <div
+      data-lenis-prevent-horizontal
       className="absolute inset-0 cursor-grab touch-pan-y active:cursor-grabbing"
       onPointerDown={(e) => {
         spin.current.dragging = true;

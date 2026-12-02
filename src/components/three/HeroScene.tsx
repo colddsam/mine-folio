@@ -330,14 +330,15 @@ function World({ reduced, coarse }: { reduced: boolean; coarse: boolean }) {
           opacity={0.85}
         />
       )}
+      {/* on touch screens a sideways swipe turns the island and an up-down swipe scrolls the page:
+          the tilt range is narrow there, and .hero-canvas keeps vertical panning for the page */}
       <OrbitControls
-        enabled={!coarse}
         enableZoom={false}
         enablePan={false}
         enableDamping
-        rotateSpeed={0.5}
-        minPolarAngle={0.75}
-        maxPolarAngle={1.3}
+        rotateSpeed={coarse ? 0.8 : 0.5}
+        minPolarAngle={coarse ? 0.98 : 0.75}
+        maxPolarAngle={coarse ? 1.18 : 1.3}
         target={[0, 0.5, 0]}
       />
       <Rig />
@@ -357,17 +358,19 @@ export default function HeroScene() {
         },
   );
 
-  // stop rendering when the hero is scrolled out of view
+  // stop rendering once most of the hero has scrolled away. The page's shared 3D layer (the
+  // About strip and character) is drawing by then, and two full-screen WebGL canvases at once
+  // halved the frame rate there. A paused canvas keeps showing its last frame.
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { rootMargin: "100px" });
+    const io = new IntersectionObserver(([e]) => setVisible(e.intersectionRatio > 0.38), { threshold: [0, 0.4] });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
   return (
-    <div ref={wrap} className="absolute inset-0" style={{ touchAction: "pan-y" }}>
+    <div ref={wrap} className="hero-canvas absolute inset-0" style={{ touchAction: "pan-y" }} data-lenis-prevent-horizontal>
       <Canvas
         shadows={env.coarse ? false : "percentage"}
         dpr={[1, env.coarse ? 1.5 : 1.75]}

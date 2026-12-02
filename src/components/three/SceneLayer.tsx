@@ -18,7 +18,8 @@ export default function SceneLayer() {
       eventPrefix="client"
       dpr={[1, coarse ? 1.5 : 1.75]}
       gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
-      style={{ position: "fixed", inset: 0, zIndex: 6, pointerEvents: "none" }}
+      // the large-viewport height: a phone's address bar sliding in and out never resizes it
+      style={{ position: "fixed", top: 0, left: 0, width: "100%", height: "100lvh", zIndex: 6, pointerEvents: "none" }}
       aria-hidden
     >
       <View.Port />

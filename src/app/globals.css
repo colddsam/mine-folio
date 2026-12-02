@@ -593,3 +593,7 @@ html::-webkit-scrollbar, *::-webkit-scrollbar { display: none; width: 0; height:
   caret-color: #2d241a;
   transition: background-color 99999s ease-out 0s;
 }
+
+/* the hero island: three's OrbitControls sets touch-action: none on its canvas, which would stop
+   phones scrolling past the hero; up-down panning stays with the page, sideways turns the island */
+.hero-canvas canvas { touch-action: pan-y !important; }
