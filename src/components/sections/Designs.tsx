@@ -9,6 +9,7 @@ import { unlock } from "@/lib/game";
 import { getLenis } from "@/lib/scroll";
 import { Cobweb } from "../fx/Cobweb";
 import { Danglers } from "../fx/Danglers";
+import { Fireflies } from "../fx/Fireflies";
 import { Habitat } from "../three/Habitat";
 import { Section } from "../ui/Section";
 
@@ -169,6 +170,7 @@ export function Designs() {
           <Cobweb />
           <Cobweb side="left" seed={29} />
           <Danglers />
+          <Fireflies />
         </>
       }
       habitat={

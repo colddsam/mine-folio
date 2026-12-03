@@ -26,7 +26,7 @@ const GRAVITY_SPIDER = 1400;
 const STEP = 1 / 120;
 const SWING = 12; // how far the hanging spider may swing sideways, in px
 
-type Web = {
+export type Web = {
   x: Float32Array;
   y: Float32Array;
   ox: Float32Array;
@@ -60,8 +60,9 @@ function rng(seed: number) {
 /**
  * Spin a web in the corner: R is the length of each wall it is fixed to. Threads that would cross a
  * keep-out rect (local px) are left out, so the web is spun around it, as a spider spins around a sign.
+ * With `floor`, the corner is a bottom one: v is measured up from that line instead of down from 0.
  */
-function spin(R: number, W: number, side: Side, seed: number, keep: Rect[]): Web {
+export function spin(R: number, W: number, side: Side, seed: number, keep: Rect[], floor?: number): Web {
   const r = rng(seed);
   const K = R < 140 ? 5 : R < 220 ? 7 : 9; // spiral turns
   const F = 0.97 * R; // the frame thread runs from (u = F, v = 0) to (u = 0, v = F)
@@ -119,7 +120,7 @@ function spin(R: number, W: number, side: Side, seed: number, keep: Rect[]): Web
 
   const n = pts.length;
   const lx = pts.map((p) => (side === "right" ? W - p.u : p.u)),
-    ly = pts.map((p) => p.v);
+    ly = pts.map((p) => (floor === undefined ? p.v : floor - p.v));
   const crosses = (a: number, b: number) =>
     keep.some((k) => {
       for (let t = 0; t <= 1; t += 0.05) {

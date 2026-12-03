@@ -7,6 +7,7 @@ import { photos, type Photo } from "@/data/portfolio";
 import { fx } from "@/lib/feedback";
 import { unlock } from "@/lib/game";
 import { getLenis } from "@/lib/scroll";
+import { ButterflyNotes, Garden } from "../fx/Garden";
 import { Habitat } from "../three/Habitat";
 import { Section } from "../ui/Section";
 
@@ -241,6 +242,7 @@ export function Hobby() {
       title="Hobby"
       className="room-safelight"
       lead="Away from the keyboard I take photos, mostly around Kolkata: old houses, trams, ghats and whatever is in bloom. These prints are still drying. Hover or tap one to develop it, then open it to look closer."
+      decor={<Garden />}
       habitat={
         <Habitat
           mobs={["cat", "parrot"]}
@@ -287,6 +289,7 @@ export function Hobby() {
         <span className="text-[14px] text-[#bdb8b0]" aria-live="polite">
           {developed.length} of {photos.length} developed
         </span>
+        <ButterflyNotes />
       </div>
       <Viewer index={open} onClose={() => setOpen(null)} onStep={step} />
     </Section>
