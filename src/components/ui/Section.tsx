@@ -24,6 +24,7 @@ export function Section({
   className = "",
   topStrip,
   habitat,
+  decor,
 }: {
   id: SectionId;
   layer: SectionLayer;
@@ -35,6 +36,8 @@ export function Section({
   topStrip?: ReactNode;
   /** a full-width strip of living world (mobs) at the bottom of the section */
   habitat?: ReactNode;
+  /** something living in the room itself, outside the content column (it sees the room's power) */
+  decor?: ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
   const [lit, setLit] = useState(false);
@@ -96,6 +99,7 @@ export function Section({
     <section id={id} ref={ref} data-lit={lit} className={`room room-${layer} relative scroll-mt-0 pt-24 sm:pt-28 ${habitat ? "" : "pb-28 sm:pb-32"} ${className}`}>
       <div aria-hidden className="room-glow pointer-events-none absolute inset-0" />
       {topStrip}
+      {decor && <PowerCtx.Provider value={lit}>{decor}</PowerCtx.Provider>}
       <div className="content-scale relative z-[2] mx-auto max-w-[1240px] px-5 sm:px-8">
         <div data-heading className="mb-10 flex flex-col gap-5 sm:mb-14 md:flex-row md:items-end md:justify-between">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-3 sm:flex-nowrap sm:gap-3">
@@ -112,7 +116,7 @@ export function Section({
       </div>
       {habitat && <div className="relative z-[2] mt-2 sm:mt-4">{habitat}</div>}
       {/* the depth readout: at the top of rooms whose floor (the mob strip) meets the next room directly */}
-      <span aria-hidden className={`pointer-events-none absolute left-4 z-[2] font-display text-[12px] text-white/40 sm:left-6 ${habitat ? "top-3" : "bottom-3"}`}>
+      <span aria-hidden data-depth className={`pointer-events-none absolute left-4 z-[2] font-display text-[12px] text-white/40 sm:left-6 ${habitat ? "top-3" : "bottom-3"}`}>
         Y {depth}
       </span>
     </section>

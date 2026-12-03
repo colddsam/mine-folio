@@ -7,6 +7,8 @@ import { designs, photoProfile } from "@/data/portfolio";
 import { fx } from "@/lib/feedback";
 import { unlock } from "@/lib/game";
 import { getLenis } from "@/lib/scroll";
+import { Cobweb } from "../fx/Cobweb";
+import { Danglers } from "../fx/Danglers";
 import { Habitat } from "../three/Habitat";
 import { Section } from "../ui/Section";
 
@@ -23,7 +25,7 @@ function Frame({ i, onOpen }: { i: number; onOpen: () => void }) {
     if (!ref.current || reduced()) return;
     const r = tilt(i);
     // knocked on the wall: a small swing on its nail, then still
-    gsap.to(ref.current, { keyframes: [{ rotate: r + 2.5 }, { rotate: r - 1.5 }, { rotate: r + 0.6 }, { rotate: r }], duration: 0.8, ease: "sine.inOut", overwrite: true });
+    gsap.to(ref.current, { keyframes: [{ rotate: r + 2.5 }, { rotate: r - 1.5 }, { rotate: r + 0.6 }, { rotate: r }], duration: 0.8, ease: "sine.inOut", overwrite: "auto" }); // "auto": only replaces an earlier swing, never the room's fade-in
   };
   return (
     <button
@@ -162,17 +164,22 @@ export function Designs() {
       depth={-24}
       title="Design"
       lead="Away from code I letter words by hand. These typographic posters are from 2022, mostly lines of Bengali poetry and song. Pick a frame to look closer."
+      decor={
+        <>
+          <Cobweb />
+          <Cobweb side="left" seed={29} />
+          <Danglers />
+        </>
+      }
       habitat={
         <Habitat
-          mobs={["bat", "bat", "bat", "bat"]}
-          flyHeight={1.2}
-          mobScale={1.7}
-          ground={{ top: "deepslate", side: "deepslate" }}
+          mobs={["slime", "slime"]}
+          ground={{ top: "cobble", side: "cobble" }}
           decor={[
-            { x: -0.6, block: "amethyst_ore", glow: "#b07cf0" },
-            { x: 0.55, block: "diamond_ore" },
+            { x: -0.75, block: "emerald_ore" },
+            { x: 0.62, block: "glow", glow: "#ffc86a" },
           ]}
-          label="Bats fluttering through a glowing cave"
+          label="Slimes bouncing across a lamplit cobblestone cave"
         />
       }
     >
